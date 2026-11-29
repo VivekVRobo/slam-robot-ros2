@@ -11,3 +11,14 @@ def test_detects_return_loop():
     pts.append((k*.1,Pose2(0,0,0),Pose2(0,0,0)))
     m=evaluate(pts,radius=.15,min_path=4,min_gap_samples=30)
     assert m['loop_events']>=1
+
+def test_reports_nearest_revisit_when_radius_is_missed():
+    pts=[]
+    for k in range(61):
+        x=0.0 if k < 60 else 0.319
+        p=Pose2(x,0.0,0)
+        pts.append((k*.1,p,p))
+    m=evaluate(pts,radius=.30,min_path=3.0,min_gap_samples=50)
+    assert m['loop_events']==0
+    assert m['nearest_revisit']['gt_revisit_distance_m']==0.319
+    assert m['nearest_revisit']['within_radius'] is False
