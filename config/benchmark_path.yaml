@@ -1,14 +1,18 @@
 profile: loop_square
 simulation_only: true
+# The Gazebo diff-drive model limits angular acceleration to 3.0 rad/s^2.
+# Each 0 -> 0.90 -> 0 rad/s turn therefore spends 0.30 s ramping up
+# and 0.30 s ramping down. The duration below integrates to exactly pi/2:
+# 2*(0.5*0.90*0.30) + 0.90*(2.045329252-0.60) = pi/2.
 segments:
   - {name: settle, duration_s: 2.0, linear_x: 0.0, angular_z: 0.0}
   - {name: leg_1, duration_s: 2.5, linear_x: 0.32, angular_z: 0.0}
   - {name: settle_after_leg_1, duration_s: 0.5, linear_x: 0.0, angular_z: 0.0}
-  - {name: turn_1, duration_s: 1.75, linear_x: 0.0, angular_z: 0.90}
+  - {name: turn_1, duration_s: 2.045329252, linear_x: 0.0, angular_z: 0.90}
   - {name: leg_2, duration_s: 2.5, linear_x: 0.32, angular_z: 0.0}
-  - {name: turn_2, duration_s: 1.75, linear_x: 0.0, angular_z: 0.90}
+  - {name: turn_2, duration_s: 2.045329252, linear_x: 0.0, angular_z: 0.90}
   - {name: leg_3, duration_s: 2.5, linear_x: 0.32, angular_z: 0.0}
-  - {name: turn_3, duration_s: 1.75, linear_x: 0.0, angular_z: 0.90}
+  - {name: turn_3, duration_s: 2.045329252, linear_x: 0.0, angular_z: 0.90}
   - {name: leg_4, duration_s: 2.5, linear_x: 0.32, angular_z: 0.0}
-  - {name: turn_4, duration_s: 1.75, linear_x: 0.0, angular_z: 0.90}
+  - {name: turn_4, duration_s: 2.045329252, linear_x: 0.0, angular_z: 0.90}
   - {name: settle_end, duration_s: 3.0, linear_x: 0.0, angular_z: 0.0}
