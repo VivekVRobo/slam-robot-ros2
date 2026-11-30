@@ -3,13 +3,15 @@
 
 The helpers make the ROS OccupancyGrid convention explicit:
 - origin is the world pose of the lower-left corner of cell (0, 0);
-- an OccupancyGrid cell center is origin + (col + 0.5, row + 0.5) * resolution;
+- an OccupancyGrid cell center is the origin pose applied to
+  (col + 0.5, row + 0.5) * resolution;
 - a PGM image is stored top-to-bottom, so its pixel row must be vertically
   flipped before applying the OccupancyGrid convention.
 """
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 from typing import Any
 
@@ -72,19 +74,42 @@ def read_pgm_dimensions(path: Path) -> tuple[int, int]:
     return width, height
 
 
+def _transform_grid_offset(
+    col_offset: float,
+    row_offset: float,
+    resolution: float,
+    origin_xy: tuple[float, float],
+    origin_yaw: float = 0.0,
+) -> tuple[float, float]:
+    """Transform a grid-local offset through the map origin pose."""
+    ox, oy = origin_xy
+    local_x = col_offset * resolution
+    local_y = row_offset * resolution
+    cos_yaw = math.cos(origin_yaw)
+    sin_yaw = math.sin(origin_yaw)
+    return (
+        ox + cos_yaw * local_x - sin_yaw * local_y,
+        oy + sin_yaw * local_x + cos_yaw * local_y,
+    )
+
+
 def occupancy_grid_cell_center(
-    row: int, col: int, resolution: float, origin_xy: tuple[float, float]
+    row: int,
+    col: int,
+    resolution: float,
+    origin_xy: tuple[float, float],
+    origin_yaw: float = 0.0,
 ) -> tuple[float, float]:
     """Return the world center of an OccupancyGrid cell.
 
-    Here row 0 is the ROS grid's bottom row (y increases with row).
+    Here row 0 is the ROS grid's bottom row (y increases with row), and the
+    map origin is a full world pose, so non-zero yaw rotates the grid-local
+    cell-center offset before translation.
     """
     if row < 0 or col < 0:
         raise ValueError("row and col must be non-negative")
-    ox, oy = origin_xy
-    return (
-        ox + (col + 0.5) * resolution,
-        oy + (row + 0.5) * resolution,
+    return _transform_grid_offset(
+        col + 0.5, row + 0.5, resolution, origin_xy, origin_yaw
     )
 
 
@@ -94,6 +119,7 @@ def pgm_pixel_center_world(
     height: int,
     resolution: float,
     origin_xy: tuple[float, float],
+    origin_yaw: float = 0.0,
 ) -> tuple[float, float]:
     """Return world coordinates for a PGM pixel center.
 
@@ -103,7 +129,9 @@ def pgm_pixel_center_world(
     if row < 0 or col < 0 or row >= height:
         raise ValueError("PGM row is outside image bounds")
     grid_row = height - 1 - row
-    return occupancy_grid_cell_center(grid_row, col, resolution, origin_xy)
+    return occupancy_grid_cell_center(
+        grid_row, col, resolution, origin_xy, origin_yaw
+    )
 
 
 def main() -> None:
@@ -123,13 +151,22 @@ def main() -> None:
         print(
             "occupancy_grid_cell_center:",
             occupancy_grid_cell_center(
-                row, col, metadata["resolution"], metadata["origin_xy"]
+                row,
+                col,
+                metadata["resolution"],
+                metadata["origin_xy"],
+                metadata["origin_yaw"],
             ),
         )
         print(
             "pgm_pixel_center_world:",
             pgm_pixel_center_world(
-                row, col, args.height, metadata["resolution"], metadata["origin_xy"]
+                row,
+                col,
+                args.height,
+                metadata["resolution"],
+                metadata["origin_xy"],
+                metadata["origin_yaw"],
             ),
         )
 
