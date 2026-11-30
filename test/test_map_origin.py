@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from tools.map_origin import (
@@ -17,8 +19,14 @@ def test_occupancy_grid_origin_is_lower_left(tmp_path):
     loaded = load_map_metadata(metadata)
     assert loaded["origin_xy"] == (10.0, 20.0)
     assert occupancy_grid_cell_center(
-        0, 0, loaded["resolution"], loaded["origin_xy"]
+        0, 0, loaded["resolution"], loaded["origin_xy"], loaded["origin_yaw"]
     ) == pytest.approx((10.025, 20.025))
+
+
+def test_occupancy_grid_origin_yaw_rotates_cell_center():
+    assert occupancy_grid_cell_center(
+        0, 0, 0.05, (10.0, 20.0), origin_yaw=math.pi / 2
+    ) == pytest.approx((9.975, 20.025))
 
 
 def test_pgm_row_zero_is_flipped_to_top_of_ros_grid():
@@ -27,10 +35,25 @@ def test_pgm_row_zero_is_flipped_to_top_of_ros_grid():
     ) == pytest.approx((10.025, 23.975))
 
 
+def test_pgm_pixel_origin_yaw_rotates_world_offset():
+    assert pgm_pixel_center_world(
+        0, 0, height=80, resolution=0.05,
+        origin_xy=(10.0, 20.0), origin_yaw=math.pi / 2
+    ) == pytest.approx((6.025, 20.025))
+
+
 def test_pgm_bottom_row_matches_occupancy_grid_row_zero():
     assert pgm_pixel_center_world(
         79, 3, height=80, resolution=0.05, origin_xy=(10.0, 20.0)
     ) == pytest.approx(occupancy_grid_cell_center(0, 3, 0.05, (10.0, 20.0)))
+
+
+def test_map_metadata_preserves_origin_yaw(tmp_path):
+    metadata = tmp_path / "map.yaml"
+    metadata.write_text(
+        "image: map.pgm\nresolution: 0.05\norigin: [10.0, 20.0, 1.25]\n"
+    )
+    assert load_map_metadata(metadata)["origin_yaw"] == pytest.approx(1.25)
 
 
 def test_pgm_header_dimensions_are_read_without_decoding_pixels(tmp_path):
