@@ -4,6 +4,8 @@ trajectory:
   rpe_translation_rmse_m_max: 0.10
   rpe_yaw_rmse_rad_max: 0.12
 loop_closure:
+  revisit_radius_m: 0.30
+  min_path_m: 3.0
   mean_relative_translation_error_m_max: 0.20
   mean_relative_yaw_error_rad_max: 0.15
 map:
@@ -12,4 +14,5 @@ resource:
   slam_toolbox_peak_rss_mb_max: 1500
 notes:
   - Thresholds are engineering regression targets for the reference simulation, not measured hardware specifications.
+  - The loop revisit radius and minimum path length are explicit benchmark-contract parameters; change them only with a documented justification and a new evidence run.
   - Tighten only after repeatable baseline runs are archived.
