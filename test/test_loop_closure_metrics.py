@@ -1,3 +1,5 @@
+import math
+
 from tools.trajectory_metrics import Pose2
 from tools.loop_closure_metrics import evaluate
 
@@ -25,13 +27,13 @@ def test_revisit_radius_remains_an_explicit_strict_boundary():
     # final sampled point, so the test isolates the configured radius rather
     # than accidentally detecting an earlier near-revisit on the approach.
     center=(0,0)
-    radius=2.0
+    path_radius=2.0
     samples=50
-    stop_angle=2*3.141592653589793-0.4
+    stop_angle=2*math.pi-0.4
     for k in range(samples):
         angle=stop_angle*k/(samples-1)
-        p=Pose2(center[0]+radius*__import__('math').cos(angle),
-                center[1]+radius*__import__('math').sin(angle),0)
+        p=Pose2(center[0]+path_radius*math.cos(angle),
+                center[1]+path_radius*math.sin(angle),0)
         pts.append((k*.1,p,p))
     final=Pose2(2.31,0,0)
     pts.append((samples*.1,final,final))
