@@ -148,6 +148,7 @@ simulation_run:
     resource_profile: runtime/resource-profile.json
     map_image: runtime/map.pgm
     map_metadata: runtime/map.yaml
+    environment_json: environment.json
     replay_notes: replay.md
   files:
     - path: runtime/runtime-topics.txt
@@ -172,6 +173,7 @@ cat > "$RUN_DIR/README.md" <<EOF
 # Gazebo evidence run: $RUN_ID
 
 - Commit: \`$SHA\`
+- Environment JSON: \`environment.json\`
 - Scenario: \`$SCENARIO\`
 - ROS: \`$ROS_DISTRO\`
 - Environment mode: \`$MODE\`
