@@ -34,8 +34,10 @@ def read_pgm(path: Path):
             tokens.append(int(tok))
         pixels = tokens
     elif magic == "P5":
-        while idx < len(data) and data[idx:idx+1].isspace(): idx += 1
-        pixels = list(data[idx:idx + width * height])
+        if idx >= len(data) or not data[idx:idx+1].isspace():
+            raise ValueError("missing P5 raster separator")
+        # Only the separator is whitespace; the next byte is already a pixel.
+        pixels = list(data[idx + 1:])
     else: raise ValueError("only P2/P5 PGM formats are supported")
     if len(pixels) != width * height: raise ValueError("pixel count does not match dimensions")
     return width, height, max_value, pixels
